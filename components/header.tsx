@@ -116,7 +116,7 @@ export default function Header() {
           <button onClick={handleLogoClick} className="flex items-center cursor-pointer">
             <div className="w-48 h-32 flex items-center justify-center">
               <Image
-                src="https://kcnmii.github.io/db-esm/assets/esm-logo.svg"
+                src="/esm-assets/esm-logo.svg"
                 alt="ESM Logo"
                 width={192}
                 height={128}
@@ -186,7 +186,7 @@ export default function Header() {
                   <button onClick={handleLogoClick} className="flex items-center cursor-pointer">
                     <div className="w-48 h-32 flex items-center justify-center">
                       <Image
-                        src="https://kcnmii.github.io/db-esm/assets/esm-logo.svg"
+                        src="/esm-assets/esm-logo.svg"
                         alt="ESM Logo"
                         width={192}
                         height={128}

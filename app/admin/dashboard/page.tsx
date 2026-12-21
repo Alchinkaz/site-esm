@@ -26,13 +26,12 @@ export default function Dashboard({ currentUser, onNavigate }: DashboardProps = 
 
   // Проверка авторизации
   useEffect(() => {
-    const checkAuth = () => {
+    const checkAuth = async () => {
       try {
-        const token = localStorage.getItem("admin_token")
-        const userData = localStorage.getItem("current_user")
+        const response = await fetch("/api/auth", { cache: "no-store" })
+        const { user } = await response.json()
 
-        if (token === "authenticated" && userData) {
-          const user = JSON.parse(userData)
+        if (response.ok && user) {
           setAuthUser(user)
           setIsAuthenticated(true)
         } else {

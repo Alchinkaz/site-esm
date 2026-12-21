@@ -249,11 +249,10 @@ export default function AdminPanel() {
   useEffect(() => {
     const checkAuth = async () => {
       try {
-        const token = localStorage.getItem("admin_token")
-        const userData = localStorage.getItem("current_user")
+        const response = await fetch("/api/auth", { cache: "no-store" })
+        const { user } = await response.json()
 
-        if (token === "authenticated" && userData) {
-          const user = JSON.parse(userData)
+        if (response.ok && user) {
           setCurrentUser(user)
           setIsAuthenticated(true)
 
@@ -381,34 +380,27 @@ export default function AdminPanel() {
     }
   }
 
-  const handleLogout = () => {
-    localStorage.removeItem("admin_token")
-    localStorage.removeItem("current_user")
-    router.push("/admin/login")
+  const handleLogout = async () => {
+    const response = await fetch("/api/auth", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "logout" }),
+    })
+    if (response.ok) router.push("/admin/login")
   }
 
-  const handleSwitchUser = () => {
-    setShowSwitchUser(true)
-  }
+  const handleSwitchUser = () => setShowSwitchUser(true)
 
   const handleSelectUser = async (selectedUser: User) => {
     try {
-      // Обновляем время последнего входа
-      const updatedUser = await supabaseService.updateUser(selectedUser.id, { last_login: new Date().toISOString() })
-      if (!updatedUser) {
-        console.warn("Failed to update user last login time")
-      }
-
-      // Сохраняем нового пользователя как текущего
-      setCurrentUser(selectedUser)
-      localStorage.setItem("current_user", JSON.stringify(selectedUser))
-
+      const response = await fetch("/api/auth", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "switch", id: selectedUser.id }),
+      })
+      const result = await response.json()
+      if (!response.ok) throw new Error(result.error)
       setShowSwitchUser(false)
-      setActiveTab("dashboard")
-
-      alert(`Вы вошли как ${selectedUser.username}`)
+      window.location.assign("/admin")
     } catch (error) {
-      console.error("Error switching user:", error)
       alert("Ошибка при переключении пользователя")
     }
   }
@@ -453,7 +445,6 @@ export default function AdminPanel() {
         // Если редактируем текущего пользователя, обновляем его данные
         if (currentUser && currentUser.id === editingUser.id) {
           setCurrentUser(updatedUser)
-          localStorage.setItem("current_user", JSON.stringify(updatedUser))
         }
 
         setEditingUser(null)
@@ -494,28 +485,19 @@ export default function AdminPanel() {
       return
     }
 
-    if (currentUser.password !== passwordData.currentPassword) {
-      alert("Неверный текущий пароль!")
-      return
-    }
-
     try {
-      const updatedUser = await supabaseService.updateUser(currentUser.id, { password: passwordData.newPassword })
-      if (updatedUser) {
-        setCurrentUser(updatedUser)
-        localStorage.setItem("current_user", JSON.stringify(updatedUser))
-
-        setPasswordData({
-          currentPassword: "",
-          newPassword: "",
-          confirmPassword: "",
-        })
-        setShowChangePassword(false)
-        alert("Пароль успешно изменен!")
-      }
+      const response = await fetch("/api/auth", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "password", currentPassword: passwordData.currentPassword, newPassword: passwordData.newPassword }),
+      })
+      const result = await response.json()
+      if (!response.ok) throw new Error(result.error)
+      setPasswordData({ currentPassword: "", newPassword: "", confirmPassword: "" })
+      setShowChangePassword(false)
+      alert("Пароль успешно изменен. Войдите снова.")
+      router.push("/admin/login")
     } catch (error) {
-      console.error("Error changing password:", error)
-      alert("Ошибка при изменении пароля!")
+      alert(error instanceof Error ? error.message : "Ошибка при изменении пароля!")
     }
   }
 

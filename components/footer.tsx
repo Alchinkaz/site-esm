@@ -66,7 +66,7 @@ export default function Footer() {
             <div className="flex items-start cursor-pointer" onClick={handleLogoClick}>
               <div className="w-48 h-40 flex items-start justify-center -mt-12">
                 <Image
-                  src="https://kcnmii.github.io/db-esm/assets/esm-logo.svg"
+                  src="/esm-assets/esm-logo.svg"
                   alt="ESM Logo"
                   width={192}
                   height={160}

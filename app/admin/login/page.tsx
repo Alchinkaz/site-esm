@@ -9,7 +9,6 @@ import { Label } from "@/components/ui/label"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Lock, User, Eye, EyeOff } from "lucide-react"
 import { useRouter } from "next/navigation"
-import { supabaseService } from "@/lib/supabase-service"
 
 export default function LoginPage() {
   const [username, setUsername] = useState("")
@@ -25,24 +24,15 @@ export default function LoginPage() {
     setError("")
 
     try {
-      // Ищем пользователя в Supabase
-      const users = await supabaseService.getUsers()
-      const user = users.find((u) => u.username === username)
-
-      if (user && user.password === password) {
-        // Обновляем время последнего входа
-        const updatedUser = await supabaseService.updateUser(user.id, { last_login: new Date().toISOString() })
-        if (!updatedUser) {
-          console.warn("Failed to update user last login time")
-        }
-
-        // Сохраняем данные пользователя в localStorage для сессии
-        localStorage.setItem("admin_token", "authenticated")
-        localStorage.setItem("current_user", JSON.stringify(user))
-
+      const response = await fetch("/api/auth", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "login", username, password }),
+      })
+      const result = await response.json()
+      if (response.ok && result.user) {
         router.push("/admin")
       } else {
-        setError("Неверный логин или пароль")
+        setError(result.error || "Неверный логин или пароль")
       }
     } catch (error) {
       console.error("Login error:", error)

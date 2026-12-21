@@ -4,7 +4,7 @@ import { supabase } from "./supabase"
 export interface User {
   id: string
   username: string
-  password: string
+  password?: string
   role: "admin" | "superadmin"
   permissions: {
     homepage: boolean
@@ -798,7 +798,6 @@ class SupabaseService {
   }
 
   async createOrder(orderData: Omit<Order, "id">): Promise<Order> {
-    console.log("Creating order in Supabase:", orderData)
 
     // Map the data to match Supabase table structure
     const supabaseOrderData = {
@@ -823,7 +822,6 @@ class SupabaseService {
       throw error
     }
 
-    console.log("Order created successfully in Supabase:", data)
 
     // Map back to our interface format
     return {

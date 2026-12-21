@@ -1,0 +1,12 @@
+.git
+.next
+node_modules
+.esm-data
+.env*
+*.log
+
+# Historical migration materials are not runtime inputs
+MIGRATION_*.md
+TESTING_INSTRUCTIONS.md
+supabase_schema*.sql
+scripts/
